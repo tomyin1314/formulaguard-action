@@ -1,0 +1,89 @@
+# FormulaGuard Excel Audit — Pull Request Workflow Template
+#
+# Ready for any repository containing .xlsx, .xlsm, or .xlsb spreadsheets.
+# Uses the published npm CLI (`npx --yes formulaguard`) on Node.js 22 (no Excel COM, Java, or .NET needed).
+#
+# Exit codes:
+#   0 = pass
+#   1 = findings reached --fail-on threshold
+#   2 = workbook could not be audited (e.g. Git LFS pointer or corrupted file)
+#
+# Limitation: Workbooks tracked via Git LFS return pointer files from `git show` and are reported with exit code 2.
+#
+# License: Detection and exit codes are identical on Free and Pro plans.
+# Optional secrets FORMULAGUARD_LICENSE_KEY and FORMULAGUARD_INSTANCE_ID unlock full unwatermarked HTML and .xlsx ledgers in CI.
+
+name: FormulaGuard Excel Audit
+
+on:
+  pull_request:
+    paths:
+      - '**.xlsx'
+      - '**.xlsm'
+      - '**.xlsb'
+
+jobs:
+  audit-workbooks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Stage baseline vs modified spreadsheets
+        id: stage
+        shell: bash
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          mkdir -p /tmp/fg-before /tmp/fg-after
+          CHANGED=$(git -c core.quotePath=false diff --no-renames --name-only --diff-filter=AMD "$BASE_SHA" HEAD -- '*.xlsx' '*.xlsm' '*.xlsb')
+          if [ -z "$CHANGED" ]; then
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "has_files=true" >> "$GITHUB_OUTPUT"
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            if [ -f "$file" ]; then
+              mkdir -p "/tmp/fg-after/$(dirname "$file")"
+              cp "$file" "/tmp/fg-after/$file"
+            fi
+            if git cat-file -e "$BASE_SHA:$file" 2>/dev/null; then
+              mkdir -p "/tmp/fg-before/$(dirname "$file")"
+              git show "$BASE_SHA:$file" > "/tmp/fg-before/$file"
+            fi
+          done <<< "$CHANGED"
+
+      - name: Audit changed workbooks
+        if: steps.stage.outputs.has_files == 'true'
+        shell: bash
+        env:
+          # Optional. Leave unset for Free plan (full detection, Markdown summary, exit codes, preview HTML).
+          FORMULAGUARD_LICENSE_KEY: ${{ secrets.FORMULAGUARD_LICENSE_KEY }}
+          FORMULAGUARD_INSTANCE_ID: ${{ secrets.FORMULAGUARD_INSTANCE_ID }}
+        run: |
+          set +e
+          npx --yes formulaguard batch /tmp/fg-before /tmp/fg-after \
+            --align smart \
+            --fail-on critical \
+            --markdown \
+            --out-dir /tmp/fg-reports \
+            --reviewer "GitHub Actions PR #${{ github.event.pull_request.number }}" \
+            > /tmp/fg-summary.md
+          STATUS=$?
+          cat /tmp/fg-summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/fg-summary.md
+          exit $STATUS
+
+      - name: Upload audit artifacts
+        if: always() && steps.stage.outputs.has_files == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: formulaguard-audit-reports
+          path: /tmp/fg-reports
