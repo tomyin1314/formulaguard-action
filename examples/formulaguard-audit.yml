@@ -10,6 +10,16 @@
 #
 # Limitation: Workbooks tracked via Git LFS return pointer files from `git show` and are reported with exit code 2.
 #
+# Pairing: workbooks are compared by file path. A workbook that is new, deleted or renamed in the pull request has
+# no partner, so it is NOT compared and cannot fail the check (workbooks inside a folder whose name starts with a
+# dot are skipped as well). The audit step prints how many pairs were really
+# audited and, when changed workbooks were skipped, adds a "Manual review needed" note and a warning annotation.
+# The check itself stays green in that case, so review those files by hand.
+#
+# What leaves the runner: nothing is uploaded by default. The step summary shows file names, verdicts and counts.
+# The per-file HTML reports contain formulas and displayed cell values, so the last step, which uploads them as a
+# workflow artifact, only runs when the repository variable FORMULAGUARD_UPLOAD_REPORTS is set to true.
+#
 # License: Detection and exit codes are identical on Free and Pro plans.
 # Optional secrets FORMULAGUARD_LICENSE_KEY and FORMULAGUARD_INSTANCE_ID unlock full unwatermarked HTML and .xlsx ledgers in CI.
 
@@ -48,6 +58,7 @@ jobs:
             exit 0
           fi
           echo "has_files=true" >> "$GITHUB_OUTPUT"
+          echo "changed=$(printf '%s\n' "$CHANGED" | grep -c .)" >> "$GITHUB_OUTPUT"
           while IFS= read -r file; do
             [ -n "$file" ] || continue
             if [ -f "$file" ]; then
@@ -67,6 +78,7 @@ jobs:
           # Optional. Leave unset for Free plan (full detection, Markdown summary, exit codes, preview HTML).
           FORMULAGUARD_LICENSE_KEY: ${{ secrets.FORMULAGUARD_LICENSE_KEY }}
           FORMULAGUARD_INSTANCE_ID: ${{ secrets.FORMULAGUARD_INSTANCE_ID }}
+          FG_CHANGED: ${{ steps.stage.outputs.changed }}
         run: |
           set +e
           npx --yes formulaguard batch /tmp/fg-before /tmp/fg-after \
@@ -77,13 +89,40 @@ jobs:
             --reviewer "GitHub Actions PR #${{ github.event.pull_request.number }}" \
             > /tmp/fg-summary.md
           STATUS=$?
-          cat /tmp/fg-summary.md >> "$GITHUB_STEP_SUMMARY"
-          cat /tmp/fg-summary.md
+          # Say how many pairs were really audited, so a skipped workbook cannot hide behind a green check.
+          : > /tmp/fg-header.md
+          if [ -f /tmp/fg-reports/summary.json ]; then
+            COUNTS=$(node -p 'const t = require("/tmp/fg-reports/summary.json").totals; t.filesAudited + " " + t.filesFailed')
+            AUDITED=${COUNTS% *}
+            FAILED=${COUNTS#* }
+            SKIPPED=$((FG_CHANGED - AUDITED - FAILED))
+            echo "**FormulaGuard audited $AUDITED workbook pair(s).** This pull request changes $FG_CHANGED workbook file(s)." >> /tmp/fg-header.md
+            if [ "$SKIPPED" -gt 0 ]; then
+              {
+                echo
+                echo "> **Manual review needed.** $SKIPPED changed workbook file(s) were not compared. New, deleted and renamed workbooks have no partner at the same path, and workbooks inside a folder whose name starts with a dot are skipped. A passing check does not cover them."
+                echo
+              } >> /tmp/fg-header.md
+              node -e '
+                const s = require("/tmp/fg-reports/summary.json");
+                for (const f of s.addedFiles) console.log("- only in the new version: `" + f + "`");
+                for (const f of s.removedFiles) console.log("- only in the old version: `" + f + "`");
+              ' >> /tmp/fg-header.md
+              echo "::warning title=FormulaGuard::$SKIPPED changed workbook file(s) were not compared (new, deleted, renamed or in a dot folder). A passing check does not cover them. Review them by hand."
+            fi
+            echo >> /tmp/fg-header.md
+          fi
+          cat /tmp/fg-header.md /tmp/fg-summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/fg-header.md /tmp/fg-summary.md
           exit $STATUS
 
-      - name: Upload audit artifacts
-        if: always() && steps.stage.outputs.has_files == 'true'
+      # Off by default. The HTML reports hold formulas and cell values, and an uploaded artifact is stored by GitHub
+      # with the workflow run. To turn it on, add the repository variable FORMULAGUARD_UPLOAD_REPORTS with the
+      # value true (Settings > Secrets and variables > Actions > Variables).
+      - name: Upload audit reports (opt-in)
+        if: always() && steps.stage.outputs.has_files == 'true' && vars.FORMULAGUARD_UPLOAD_REPORTS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: formulaguard-audit-reports
           path: /tmp/fg-reports
+          if-no-files-found: ignore

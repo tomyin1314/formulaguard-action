@@ -1,6 +1,6 @@
 # FormulaGuard — Excel Formula Diff CLI, GitHub Action & MCP Server
 
-**Audit `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, and `.ods` formula changes locally or in CI pipelines—with zero Excel COM, zero Java/JVM, zero .NET, and zero workbook uploads.**
+**Audit `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, and `.ods` formula changes locally or in CI pipelines—with zero Excel COM, zero Java/JVM, zero .NET, and no workbook upload by FormulaGuard itself.**
 
 - **Live Web App (Offline PWA for Mac, Windows & Linux):** https://formulaguard.tabwright.dev/
 - **Mac Alternative Guide:** https://formulaguard.tabwright.dev/spreadsheet-compare-mac
@@ -40,9 +40,15 @@ npx --yes formulaguard batch ./baseline ./edited --align smart --fail-on high --
 
 ## GitHub Actions Pull Request Gate
 
-Copy [`examples/formulaguard-audit.yml`](examples/formulaguard-audit.yml) to `.github/workflows/formulaguard-audit.yml` in your repository. It automatically detects changed `.xlsx`, `.xlsm`, and `.xlsb` files against the PR base commit, runs `npx --yes formulaguard batch ... --align smart --fail-on critical --markdown`, posts findings into the GitHub Step Summary, and uploads audit artifacts.
+Copy [`examples/formulaguard-audit.yml`](examples/formulaguard-audit.yml) to `.github/workflows/formulaguard-audit.yml` in your repository. It automatically detects changed `.xlsx`, `.xlsm`, and `.xlsb` files against the PR base commit, runs `npx --yes formulaguard batch ... --align smart --fail-on critical --markdown`, and posts the findings into the GitHub Step Summary.
 
 No Excel desktop license, Java JVM, or `.NET` runtime is needed—runs cleanly on `ubuntu-latest`.
+
+Read this before you rely on it:
+
+- **Workbooks are paired by file path, so a renamed, new or deleted workbook is not compared.** A rename shows up as one deleted and one new file; nothing is compared and the check can still pass. The workflow prints how many workbook pairs it actually audited. When changed workbooks were skipped it adds a "Manual review needed" note to the step summary and a warning annotation, but the check stays green, so review those files by hand. Workbooks inside a folder whose name starts with a dot are skipped too.
+- **This is not the local-only mode.** The workflow runs on a GitHub-hosted runner, which receives the workbooks from your repository. By default nothing is uploaded: the step summary lists file names, verdicts and counts. The per-file HTML reports contain formulas and displayed cell values, so they are uploaded as a workflow artifact only if you add the repository variable `FORMULAGUARD_UPLOAD_REPORTS` with the value `true`. GitHub stores artifacts with the workflow run, so check who can read them in your repository before you turn that on.
+- **Not yet run on a GitHub-hosted runner.** The shell logic was exercised locally against synthetic workbooks (changed, renamed, new, deleted and dot-folder cases). The `if:` condition on the upload step and the `npx` call have not been run in a real workflow.
 
 ---
 
@@ -66,7 +72,7 @@ Let Claude Desktop, Claude Code, or any MCP client snapshot a workbook before ed
 
 ## Pricing & Plan Limits
 
-Everything runs on your own machine—spreadsheet contents are never uploaded.
+The web app, CLI and MCP server run on your own machine and never upload spreadsheet contents. The GitHub Actions workflow runs on a GitHub-hosted runner instead (see above).
 
 | Capability | Free (`$0`) | Pro (`$29` one-time, 5 activations) |
 | :--- | :--- | :--- |
