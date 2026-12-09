@@ -2,13 +2,15 @@
 
 **Audit `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, and `.ods` formula changes locally or in CI pipelines—with zero Excel COM, zero Java/JVM, zero .NET, and no workbook upload by FormulaGuard itself.**
 
+- **Try 3-Second Live Demo (Zero Upload):** [**Inspect an AI-broken SaaS P&L workbook in your browser →**](https://formulaguard.tabwright.dev/?demo=ai-saas-pnl)
 - **Live Web App (Offline PWA for Mac, Windows & Linux):** https://formulaguard.tabwright.dev/
-- **Mac Alternative Guide:** https://formulaguard.tabwright.dev/spreadsheet-compare-mac
-- **Formula Comparison Guide:** https://formulaguard.tabwright.dev/compare-excel-formulas
+- **Guides:** [Check AI-Edited Excel Formulas](https://formulaguard.tabwright.dev/check-ai-excel-formulas) · [Mac Spreadsheet Compare Alternative](https://formulaguard.tabwright.dev/spreadsheet-compare-mac) · [Compare Excel Formulas](https://formulaguard.tabwright.dev/compare-excel-formulas)
 - **Machine Context (`llms.txt`):** https://formulaguard.tabwright.dev/llms.txt
 - **npm Packages:** [`formulaguard`](https://www.npmjs.com/package/formulaguard) (CLI) · [`formulaguard-mcp`](https://www.npmjs.com/package/formulaguard-mcp) (MCP Server)
 
-![FormulaGuard Root-Cause vs Cascade Risk Triage](assets/formulaguard-triage-preview.png)
+[![FormulaGuard 14s Interactive Demo — Catching a Silent AI Formula Freeze](assets/formulaguard-demo-en.gif)](https://formulaguard.tabwright.dev/?demo=ai-saas-pnl)
+
+*Click the demo above to run the preloaded `Q4 P&L` audit 100% locally in your browser (`C10` silent formula freeze `=SUM(C6:C9)` → `142800`, `C5` shrunk `SUM` range, `C12` `#REF!`).*
 
 ---
 
@@ -54,7 +56,23 @@ Read this before you rely on it:
 
 ## AI Agent Self-Check (`npx formulaguard-mcp`)
 
-Let Claude Desktop, Claude Code, or any MCP client snapshot a workbook before editing and verify its own edits afterward (`snapshot_workbook` → edit → `audit_workbook_changes`). See [docs/mcp-setup.md](docs/mcp-setup.md) for `.mcp.json` configuration and folder allow-list safety (`FORMULAGUARD_MCP_ROOTS`).
+Let Claude Desktop, Claude Code, Cursor, Codex, or any MCP client snapshot a workbook before editing and verify its own edits afterward (`snapshot_workbook` → edit → `audit_workbook_changes`):
+
+```json
+{
+  "mcpServers": {
+    "formulaguard": {
+      "command": "npx",
+      "args": ["-y", "formulaguard-mcp"],
+      "env": {
+        "FORMULAGUARD_MCP_ROOTS": "/absolute/path/to/your/spreadsheets"
+      }
+    }
+  }
+}
+```
+
+See [docs/mcp-setup.md](docs/mcp-setup.md) for Windows (`cmd /c`) config, folder allow-list safety (`FORMULAGUARD_MCP_ROOTS`), and prompt-injection hardening.
 
 ---
 
