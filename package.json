@@ -1,0 +1,25 @@
+{
+  "name": "formulaguard-mcp-wrapper",
+  "version": "0.1.4",
+  "private": true,
+  "description": "Local Excel/XLSX formula diff and audit MCP server launcher (wraps the published formulaguard-mcp npm package).",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://formulaguard.tabwright.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tomyin1314/formulaguard-action.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "formulaguard-mcp": "bin/formulaguard-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node bin/formulaguard-mcp.mjs"
+  },
+  "dependencies": {
+    "formulaguard-mcp": "^0.1.4"
+  }
+}
