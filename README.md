@@ -7,6 +7,9 @@
 - **Guides:** [Check AI-Edited Excel Formulas](https://formulaguard.tabwright.dev/check-ai-excel-formulas) · [Mac Spreadsheet Compare Alternative](https://formulaguard.tabwright.dev/spreadsheet-compare-mac) · [Compare Excel Formulas](https://formulaguard.tabwright.dev/compare-excel-formulas)
 - **Machine Context (`llms.txt`):** https://formulaguard.tabwright.dev/llms.txt
 - **npm Packages:** [`formulaguard`](https://www.npmjs.com/package/formulaguard) (CLI) · [`formulaguard-mcp`](https://www.npmjs.com/package/formulaguard-mcp) (MCP Server)
+- **Demo Video (YouTube):** https://www.youtube.com/watch?v=J0AN9uPpLMM
+- **Glama MCP Server Directory:** [![FormulaGuard MCP server](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action/badges/score.svg)](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action)
+- **Software Directories:** [G2](https://www.g2.com/products/formulaguard/reviews) · [Capterra](https://www.capterra.com/p/10301562/FormulaGuard/) · [GetApp](https://www.getapp.com/all-software/a/formulaguard/) · [Software Advice](https://www.softwareadvice.com/product/808885-FormulaGuard/)
 
 [![FormulaGuard 14s Interactive Demo — Catching a Silent AI Formula Freeze](assets/formulaguard-demo-en.gif)](https://formulaguard.tabwright.dev/?demo=ai-saas-pnl)
 
@@ -73,6 +76,8 @@ Let Claude Desktop, Claude Code, Cursor, Codex, or any MCP client snapshot a wor
 ```
 
 See [docs/mcp-setup.md](docs/mcp-setup.md) for Windows (`cmd /c`) config, folder allow-list safety (`FORMULAGUARD_MCP_ROOTS`), and prompt-injection hardening.
+
+You can also browse `formulaguard-mcp`'s tools, inspect its quality score, or test it online with MCP Inspector via its [Glama MCP server listing](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action).
 
 ---
 
