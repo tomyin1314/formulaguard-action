@@ -75,6 +75,13 @@ Let Claude Desktop, Claude Code, Cursor, Codex, or any MCP client snapshot a wor
 }
 ```
 
+**Auto-trigger rule for `CLAUDE.md` / Cursor Rules / `AGENTS.md`:**
+
+```markdown
+Before editing any `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, or `.ods` file, call `snapshot_workbook`.
+After editing, call `audit_workbook_changes` and fix any `critical_risk` findings before reporting the task as done.
+```
+
 See [docs/mcp-setup.md](docs/mcp-setup.md) for Windows (`cmd /c`) config, folder allow-list safety (`FORMULAGUARD_MCP_ROOTS`), and prompt-injection hardening.
 
 You can also browse `formulaguard-mcp`'s tools, inspect its quality score, or test it online with MCP Inspector via its [Glama MCP server listing](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action), or view it on [mcpservers.org](https://mcpservers.org/servers/tomyin1314/formulaguard-action).

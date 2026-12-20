@@ -42,6 +42,15 @@
 2. **Edit the spreadsheet** with Python (`openpyxl`, `pandas`), Node.js, or other local tools.
 3. **`audit_workbook_changes { snapshot_id, after_path }`**: Returns a deterministic verdict (`clean`, `needs_review`, `critical_risk`), change counts, and critical findings (silent formula-to-hardcode freezes, shrunk `SUM` ranges, `#REF!` errors, hidden rows/columns). Or compare two files directly with `before_path` + `after_path`.
 
+### Copy-Paste Agent Instruction (`CLAUDE.md` / Cursor Rules / `AGENTS.md`)
+
+Add these two lines to your project instructions so the agent runs the check automatically on every spreadsheet edit:
+
+```markdown
+Before editing any `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, or `.ods` file, call `snapshot_workbook`.
+After editing, call `audit_workbook_changes` and fix any `critical_risk` findings before reporting the task as done.
+```
+
 ## 3. Built-in Guardrails
 
 - **Folder allow-list (`FORMULAGUARD_MCP_ROOTS`):** Restricts reads/writes to explicitly permitted directories (`;` separated on Windows, `:` on macOS/Linux).
