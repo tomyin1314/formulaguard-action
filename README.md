@@ -9,6 +9,8 @@
 - **npm Packages:** [`formulaguard`](https://www.npmjs.com/package/formulaguard) (CLI) · [`formulaguard-mcp`](https://www.npmjs.com/package/formulaguard-mcp) (MCP Server)
 - **Demo Video (YouTube):** https://www.youtube.com/watch?v=J0AN9uPpLMM
 - **MCP Server Directories:** [![FormulaGuard MCP server](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action/badges/score.svg)](https://glama.ai/mcp/servers/tomyin1314/formulaguard-action) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/tomyin1314/formulaguard-action)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tomyin1314-formulaguard-action-e9ec37e2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tomyin1314-formulaguard-action-e9ec37e2)
+
 - **Software Directories:** [G2](https://www.g2.com/products/formulaguard/reviews) · [Capterra](https://www.capterra.com/p/10301562/FormulaGuard/) · [GetApp](https://www.getapp.com/all-software/a/formulaguard/) · [Software Advice](https://www.softwareadvice.com/product/808885-FormulaGuard/)
 
 [![FormulaGuard 14s Interactive Demo — Catching a Silent AI Formula Freeze](assets/formulaguard-demo-en.gif)](https://formulaguard.tabwright.dev/?demo=ai-saas-pnl)
